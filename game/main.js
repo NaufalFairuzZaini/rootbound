@@ -392,6 +392,100 @@ function buildHouse() {
   stampPath(x1 + 1, doorZ, -1, 0);
 }
 
+function buildCottage() {
+  const x0 = 4;
+  const x1 = 7;
+  const z0 = 4;
+  const z1 = 7;
+  const baseY = maxTopInRect(x0, x1, z0, z1);
+  const doorZ = z0 + 1;
+  flattenRect(x0, x1, z0, z1, baseY, 'wood');
+
+  for (let x = x0; x <= x1; x++) {
+    for (let z = z0; z <= z1; z++) {
+      const onEdge = x === x0 || x === x1 || z === z0 || z === z1;
+      if (!onEdge) continue;
+      const corner = (x === x0 || x === x1) && (z === z0 || z === z1);
+      for (let dy = 1; dy <= 3; dy++) {
+        const y = baseY + dy;
+        if (x === x1 && z === doorZ && dy <= 2) continue;
+        if (dy === 2 && z === z0 && x === x0 + 2) {
+          world.set(cellKey(x, y, z + 1), 'bloom');
+          continue;
+        }
+        let type = corner ? 'stone' : 'wood';
+        if (dy === 2 && x === x1 && (z === doorZ - 1 || z === doorZ + 1)) type = 'bloom';
+        world.set(cellKey(x, y, z), type);
+      }
+    }
+  }
+
+  // Gambrel roof (cottage style)
+  for (let x = x0 - 1; x <= x1 + 1; x++) {
+    for (let z = z0; z <= z1; z++) {
+      world.set(cellKey(x, baseY + 4, z), 'stone');
+    }
+  }
+  for (let x = x0; x <= x1; x++) {
+    for (let z = z0; z <= z1; z++) world.set(cellKey(x, baseY + 5, z), 'stone');
+  }
+  for (let x = x0 + 1; x <= x1 - 1; x++) {
+    for (let z = z0; z <= z1; z++) world.set(cellKey(x, baseY + 6, z), 'stone');
+  }
+
+  // Small chimney
+  for (let y = baseY; y <= baseY + 4; y++) world.set(cellKey(x0 - 1, y, z0), 'stone');
+
+  // Threshold stone
+  world.set(cellKey(x1 + 1, baseY, doorZ), 'stone');
+  landmarks.cottage = { x0, x1, z0, z1, baseY, door: { x: x1, z: doorZ } };
+  stampPath(x1 + 1, doorZ, -1, 0);
+}
+
+function buildWorkshop() {
+  const x0 = -12;
+  const x1 = -8;
+  const z0 = -10;
+  const z1 = -7;
+  const baseY = maxTopInRect(x0, x1, z0, z1);
+  const doorZ = z0 + 1;
+  flattenRect(x0, x1, z0, z1, baseY, 'wood');
+
+  for (let x = x0; x <= x1; x++) {
+    for (let z = z0; z <= z1; z++) {
+      const onEdge = x === x0 || x === x1 || z === z0 || z === z1;
+      if (!onEdge) continue;
+      const corner = (x === x0 || x === x1) && (z === z0 || z === z1);
+      for (let dy = 1; dy <= 3; dy++) {
+        const y = baseY + dy;
+        if (x === x0 && z === doorZ && dy <= 2) continue;
+        if (dy === 2 && z === z1 && x === x1 - 2) {
+          world.set(cellKey(x, y, z - 1), 'bloom');
+          continue;
+        }
+        let type = corner ? 'stone' : 'wood';
+        if (dy === 2 && x === x1 && (z === doorZ - 1 || z === doorZ + 1)) type = 'bloom';
+        world.set(cellKey(x, y, z), type);
+      }
+    }
+  }
+
+  // Lean-to roof (workshop style)
+  for (let x = x0 - 1; x <= x1 + 1; x++) {
+    for (let z = z0; z <= z1; z++) {
+      world.set(cellKey(x, baseY + 3, z), 'stone');
+    }
+  }
+  for (let x = x0; x <= x1; x++) {
+    for (let z = z0; z <= z1; z++) world.set(cellKey(x, baseY + 4, z), 'stone');
+  }
+
+  // Large overhead door
+  world.set(cellKey(x0 - 1, baseY, doorZ), 'stone');
+  landmarks.workshop = { x0, x1, z0, z1, baseY, door: { x: x0, z: doorZ } };
+  stampPath(x0 - 1, doorZ, 1, 0);
+}
+
 function buildGarden() {
   const x0 = -12;
   const x1 = -6;
@@ -479,16 +573,139 @@ function buildRock(x, z, salt) {
   }
 }
 
+function buildGateTowers() {
+  // Gate tower 1: left of spawn
+  const x0 = -3;
+  const x1 = -1;
+  const z0 = -3;
+  const z1 = -1;
+  const baseY = maxTopInRect(x0, x1, z0, z1);
+  flattenRect(x0, x1, z0, z1, baseY, 'stone');
+
+  for (let x = x0; x <= x1; x++) {
+    for (let z = z0; z <= z1; z++) {
+      const onEdge = x === x0 || x === x1 || z === z0 || z === z1;
+      if (!onEdge) continue;
+      for (let dy = 1; dy <= 4; dy++) {
+        const y = baseY + dy;
+        world.set(cellKey(x, y, z), 'stone');
+      }
+    }
+  }
+  // Tower top with grass
+  for (let x = x0 - 1; x <= x1 + 1; x++) {
+    for (let z = z0 - 1; z <= z1 + 1; z++) {
+      world.set(cellKey(x, baseY + 5, z), 'grass');
+    }
+  }
+  // Gate arch opening through the tower
+  world.delete(cellKey(-2, baseY + 2, -1));
+  world.delete(cellKey(-1, baseY + 2, -1));
+
+  // Gate tower 2: right of spawn
+  const x0r = 26;
+  const x1r = 28;
+  const z0r = -3;
+  const z1r = -1;
+  const baseYr = maxTopInRect(x0r, x1r, z0r, z1r);
+  flattenRect(x0r, x1r, z0r, z1r, baseYr, 'stone');
+
+  for (let x = x0r; x <= x1r; x++) {
+    for (let z = z0r; z <= z1r; z++) {
+      const onEdge = x === x0r || x === x1r || z === z0r || z === z1r;
+      if (!onEdge) continue;
+      for (let dy = 1; dy <= 4; dy++) {
+        const y = baseYr + dy;
+        world.set(cellKey(x, y, z), 'stone');
+      }
+    }
+  }
+  // Tower top 2 with grass
+  for (let x = x0r - 1; x <= x1r + 1; x++) {
+    for (let z = z0r - 1; z <= z1r + 1; z++) {
+      world.set(cellKey(x, baseYr + 5, z), 'grass');
+    }
+  }
+  // Gate arch opening through tower 2
+  world.delete(cellKey(27, baseYr + 2, -1));
+  world.delete(cellKey(28, baseYr + 2, -1));
+}
+
+function buildBeaconTower() {
+  // A distant stone beacon on the far side of the island, crowned with a blue beam.
+  const candidates = [[20, 19], [18, -18], [-19, 18], [21, 0], [0, 21], [-20, -10]];
+  let spot = null;
+  for (const [x, z] of candidates) {
+    const y = topSolidY(x, z);
+    if (y !== null) {
+      spot = { x, z, y };
+      break;
+    }
+  }
+  if (!spot) return;
+
+  const baseY = maxTopInRect(spot.x, spot.x + 1, spot.z, spot.z + 1);
+  flattenRect(spot.x, spot.x + 1, spot.z, spot.z + 1, baseY, 'stone');
+
+  // Square stone shaft with a wider cap.
+  for (let dy = 1; dy <= 10; dy++) {
+    for (let x = spot.x; x <= spot.x + 1; x++) {
+      for (let z = spot.z; z <= spot.z + 1; z++) {
+        if (dy <= 9 && x !== spot.x && x !== spot.x + 1) continue;
+        world.set(cellKey(x, baseY + dy, z), 'stone');
+      }
+    }
+  }
+  for (let x = spot.x - 1; x <= spot.x + 2; x++) {
+    for (let z = spot.z - 1; z <= spot.z + 2; z++) {
+      world.set(cellKey(x, baseY + 11, z), 'stone');
+    }
+  }
+  // A blue-lit crown block where the beam springs from.
+  world.set(cellKey(spot.x, baseY + 12, spot.z), 'bloom');
+  world.set(cellKey(spot.x + 1, baseY + 12, spot.z + 1), 'bloom');
+
+  landmarks.beacon = { x: spot.x, z: spot.z, y: baseY };
+}
+
+function buildBeaconBeam() {
+  const beacon = landmarks.beacon;
+  if (!beacon) return;
+
+  // Glowing blue beam rising from the crown.
+  const beamMat = new T.MeshBasicMaterial({
+    color: 0x5fc8ff,
+    transparent: true,
+    opacity: 0.42,
+    blending: T.AdditiveBlending,
+    depthWrite: false,
+    fog: false,
+  });
+  const beam = new T.Mesh(new T.BoxGeometry(0.9, 24, 0.9), beamMat);
+  beam.position.set(beacon.x + 1, beacon.y + 22, beacon.z + 1);
+  decorGroup.add(beam);
+
+  const glow = new T.PointLight(0x5fc8ff, 1.8, 26, 2);
+  glow.position.set(beacon.x + 1, beacon.y + 15, beacon.z + 1);
+  decorGroup.add(glow);
+}
+
 function decorateIsland() {
   landmarks.house = null;
+  landmarks.cottage = null;
+  landmarks.workshop = null;
+  landmarks.beacon = null;
   landmarks.garden = null;
   landmarks.pond = null;
   landmarks.lanterns = [];
   landmarks.blightRim = [];
 
   buildHouse();
+  buildCottage();
+  buildWorkshop();
   buildGarden();
   buildPond();
+  buildBeaconTower();
 
   for (const [x, z] of [[-1, 7], [12, 2], [-12, 10], [4, 12], [-5, -5], [10, -4]]) buildRock(x, z, 61);
   for (const [x, z] of [[2, 3], [2, 8], [7, 5], [-11, 5], [5, -2], [-2, -3]]) {
@@ -496,9 +713,20 @@ function decorateIsland() {
     if (y !== null && !world.has(cellKey(x, y + 1, z))) world.set(cellKey(x, y + 1, z), 'bloom');
   }
 
+  // Dense flower meadows near spawn (purple/yellow/white)
+  const meadowPositions = [[-3, -3], [-3, 0], [-3, 3], [0, -3], [0, 3], [3, -3], [3, 0], [3, 3]];
+  for (const [x, z] of meadowPositions) {
+    const y = topSolidY(x, z);
+    if (y !== null) {
+      world.set(cellKey(x, y + 1, z), 'bloom');
+      world.set(cellKey(x, y + 2, z), 'bloom');
+    }
+  }
+
   buildStaticTree(-12, 6, 5, 0.22);
   buildStaticTree(-3, -11, 5, 0.75);
   buildStaticTree(6, -10, 4, 0.62);
+  buildGateTowers();
 
   // Lantern post halfway along the path, one cell off the walking line.
   const lx = -3;
@@ -710,12 +938,101 @@ function activeMeshes() {
   return meshes;
 }
 
+// NPC villagers
+const villagerNames = ['Mira', 'Bram', 'Sari'];
+const villagerColors = [0xff0000, 0x00ff00, 0x00aaff];
+const villagers = [];
+const nameTagEls = [];
+
+const villagerSkinMat = new T.MeshLambertMaterial({ color: 0xd8a877 });
+
+for (let i = 0; i < 3; i++) {
+  const villager = new T.Group();
+  const tunicMat = new T.MeshLambertMaterial({ color: villagerColors[i] });
+  const body = new T.Mesh(new T.BoxGeometry(0.56, 0.7, 0.32), tunicMat);
+  body.position.y = 1.0;
+  const head = new T.Mesh(new T.BoxGeometry(0.44, 0.44, 0.44), villagerSkinMat);
+  head.position.y = 1.62;
+  const legL = new T.Mesh(new T.BoxGeometry(0.2, 0.64, 0.24), new T.MeshLambertMaterial({ color: 0x39466b }));
+  legL.position.set(-0.14, 0.32, 0);
+  const legR = legL.clone();
+  legR.position.x = 0.14;
+  villager.add(body, head, legL, legR);
+
+  const basePositions = [[0, 8], [2, 12], [10, 10]];
+  villager.userData.name = villagerNames[i];
+  villager.userData.baseX = basePositions[i][0];
+  villager.userData.baseZ = basePositions[i][1];
+  villager.position.set(villager.userData.baseX, 0, villager.userData.baseZ);
+  scene.add(villager);
+  villagers.push(villager);
+
+  // Name tag HTML element
+  const nameTag = document.createElement('div');
+  nameTag.className = 'name-tag';
+  nameTag.textContent = villagerNames[i];
+  nameTag.style.position = 'absolute';
+  nameTag.style.pointerEvents = 'none';
+  nameTag.style.userSelect = 'none';
+  nameTag.style.display = 'none';
+  document.body.appendChild(nameTag);
+  nameTagEls.push(nameTag);
+}
+
+// Update villager positions and name tags each frame
+function updateVillagers(dt) {
+  if (!started || lost || won) {
+    for (const tag of nameTagEls) tag.style.display = 'none';
+    return;
+  }
+
+  for (let i = 0; i < villagers.length; i++) {
+    const villager = villagers[i];
+    const tag = nameTagEls[i];
+
+    // Simple wander toward a random nearby target, then pick a new one.
+    if (villager.userData.targetX === undefined) {
+      villager.userData.targetX = villager.userData.baseX + (Math.random() - 0.5) * 11;
+      villager.userData.targetZ = villager.userData.baseZ + (Math.random() - 0.5) * 11;
+    }
+
+    const dx = villager.userData.targetX - villager.position.x;
+    const dz = villager.userData.targetZ - villager.position.z;
+    if (Math.hypot(dx, dz) < 0.4) {
+      villager.userData.targetX = villager.userData.baseX + (Math.random() - 0.5) * 11;
+      villager.userData.targetZ = villager.userData.baseZ + (Math.random() - 0.5) * 11;
+    } else {
+      villager.position.x += dx * Math.min(1, dt * 0.9);
+      villager.position.z += dz * Math.min(1, dt * 0.9);
+    }
+
+    // Keep the villager standing on the island surface.
+    const groundY = topSolidY(Math.floor(villager.position.x), Math.floor(villager.position.z));
+    if (groundY !== null) villager.position.y = groundY + 1;
+
+    // Update name tag position using camera projection.
+    const labelPos = new T.Vector3(villager.position.x, villager.position.y + 2.05, villager.position.z);
+    labelPos.project(camera);
+    const rect = renderer.domElement.getBoundingClientRect();
+    const x = (labelPos.x * rect.width / 2) + rect.width / 2;
+    const y = -(labelPos.y * rect.height / 2) + rect.height / 2;
+    const onScreen = labelPos.z < 1 && x > -40 && x < rect.width + 40 && y > -40 && y < rect.height + 40;
+
+    tag.style.left = x + 'px';
+    tag.style.top = y + 'px';
+    tag.style.display = onScreen ? 'block' : 'none';
+  }
+}
+
 // ---------------------------------------------------------------- scenery
 
 const decorGroup = new T.Group();
 const blightFxGroup = new T.Group();
 const heartFxGroup = new T.Group();
 scene.add(decorGroup, blightFxGroup, heartFxGroup);
+
+// Point lights that belong to house windows; on at night, off by day.
+const houseLights = [];
 
 const woodMat = new T.MeshLambertMaterial({ color: 0x7a5534 });
 const stoneMat = new T.MeshLambertMaterial({ color: 0x777d7f });
@@ -845,11 +1162,28 @@ function buildClouds() {
 }
 
 function buildHouseLights() {
-  const house = landmarks.house;
-  if (!house) return;
-  const light = new T.PointLight(0xffb45e, 1.25, 10, 2);
-  light.position.set(house.x1 + 0.5, house.baseY + 3.2, house.door.z + 1.5);
-  decorGroup.add(light);
+  houseLights.length = 0;
+  // Light for original house
+  if (landmarks.house) {
+    const light = new T.PointLight(0xffb45e, 1.25, 10, 2);
+    light.position.set(landmarks.house.x1 + 0.5, landmarks.house.baseY + 3.2, landmarks.house.door.z + 1.5);
+    decorGroup.add(light);
+    houseLights.push(light);
+  }
+  // Light for cottage
+  if (landmarks.cottage) {
+    const light = new T.PointLight(0xffb45e, 1.25, 10, 2);
+    light.position.set(landmarks.cottage.x1 + 0.5, landmarks.cottage.baseY + 3.2, landmarks.cottage.door.z + 1.5);
+    decorGroup.add(light);
+    houseLights.push(light);
+  }
+  // Light for workshop
+  if (landmarks.workshop) {
+    const light = new T.PointLight(0xffb45e, 1.25, 10, 2);
+    light.position.set(landmarks.workshop.x1 + 0.5, landmarks.workshop.baseY + 3.2, landmarks.workshop.door.z + 1.5);
+    decorGroup.add(light);
+    houseLights.push(light);
+  }
   for (const lantern of landmarks.lanterns) {
     const postLight = new T.PointLight(0xffb45e, 1.1, 9, 2);
     postLight.position.set(lantern.x, lantern.y, lantern.z);
@@ -1103,6 +1437,7 @@ function buildScenery() {
   buildWaterAndMushrooms();
   buildClouds();
   buildHouseLights();
+  buildBeaconBeam();
   rebuildBlightFx();
 }
 
@@ -1164,8 +1499,33 @@ const player = {
   grounded: false,
 };
 
+// Blocky player character, shown only in third-person view.
+const tunicMat = new T.MeshLambertMaterial({ color: 0x3f8f4a });
+const skinMat = new T.MeshLambertMaterial({ color: 0xd8a877 });
+const trouserMat = new T.MeshLambertMaterial({ color: 0x39466b });
+const playerAvatar = new T.Group();
+{
+  const body = new T.Mesh(new T.BoxGeometry(0.56, 0.72, 0.3), tunicMat);
+  body.position.y = 1.02;
+  const head = new T.Mesh(new T.BoxGeometry(0.46, 0.46, 0.46), skinMat);
+  head.position.y = 1.66;
+  const legL = new T.Mesh(new T.BoxGeometry(0.22, 0.66, 0.24), trouserMat);
+  legL.position.set(-0.14, 0.33, 0);
+  const legR = new T.Mesh(new T.BoxGeometry(0.22, 0.66, 0.24), trouserMat);
+  legR.position.set(0.14, 0.33, 0);
+  const armL = new T.Mesh(new T.BoxGeometry(0.16, 0.62, 0.24), tunicMat);
+  armL.position.set(-0.36, 1.05, 0);
+  const armR = new T.Mesh(new T.BoxGeometry(0.16, 0.62, 0.24), tunicMat);
+  armR.position.set(0.36, 1.05, 0);
+  playerAvatar.add(body, head, legL, legR, armL, armR);
+  playerAvatar.visible = false;
+  scene.add(playerAvatar);
+}
+
 let seedsHeld = STARTING_SEEDS;
 let score = 0;
+let hearts = 5;
+let maxHearts = 5;
 let bloomsGrown = 0;
 let blightCleared = 0;
 let seedsPlanted = 0;
@@ -1252,8 +1612,42 @@ function updatePlayer(dt) {
     return;
   }
 
-  camera.position.set(player.position.x, player.position.y + EYE_HEIGHT, player.position.z);
-  camera.rotation.set(player.pitch, player.yaw, 0, 'YXZ');
+  // Lose a heart if touching blight
+  if (hasTouchedBlight() && hearts > 0) {
+    hearts--;
+    score -= 10;
+    showToast('Blight touched · -1 heart');
+    document.body.classList.add('hurt');
+    setTimeout(() => document.body.classList.remove('hurt'), 150);
+    updateHeartsHUD();
+    if (hearts <= 0) {
+      fail('The Heart is lost', 'The blight reached you. The island goes dark.');
+    }
+  }
+
+  // Camera: first-person (default) or third-person behind and above the player.
+  if (cameraMode === 1) {
+    const back = 5.2;
+    const lift = 2.6;
+    const offsetX = Math.sin(player.yaw) * back;
+    const offsetZ = Math.cos(player.yaw) * back;
+    camera.position.set(
+      player.position.x + offsetX,
+      player.position.y + lift,
+      player.position.z + offsetZ
+    );
+    camera.lookAt(player.position.x, player.position.y + 1.2, player.position.z);
+  } else {
+    camera.position.set(player.position.x, player.position.y + EYE_HEIGHT, player.position.z);
+    camera.rotation.set(player.pitch, player.yaw, 0, 'YXZ');
+  }
+
+  // Player avatar is visible only in third-person.
+  playerAvatar.visible = cameraMode === 1;
+  if (cameraMode === 1) {
+    playerAvatar.position.copy(player.position);
+    playerAvatar.rotation.y = player.yaw;
+  }
 }
 
 // ---------------------------------------------------------------- picking
@@ -1608,6 +2002,10 @@ function updatePlants(dt, isDaytime) {
     if (nextStage === 4) {
       seedsHeld += 2;
       bloomsGrown += 1;
+      if (hearts < maxHearts) {
+        hearts++;
+        showToast('Bloom grew · +1 heart');
+      }
       if (!bloomGoalAnnounced && bloomsGrown >= BLOOM_GOAL) {
         bloomGoalAnnounced = true;
         score += 100;
@@ -1677,6 +2075,12 @@ function updateEnvironment() {
 
   starMaterial.opacity = 0.28 + (1 - light) * 0.55;
   moonMaterial.opacity = 0.22 + (1 - light) * 0.68;
+
+  // House lights glow only at night.
+  const night = light < 0.55;
+  for (const houseLamp of houseLights) {
+    houseLamp.visible = night;
+  }
 
   const arc = Math.PI * Math.min(1, cycleTime / DAY_LENGTH);
   sun.position.set(Math.cos(arc) * 58, 18 + Math.sin(arc) * 58, 30);
@@ -1811,6 +2215,7 @@ const compassArrow = document.querySelector('#compass-arrow');
 const compassDistance = document.querySelector('#compass-distance');
 
 let started = false;
+let cameraMode = 0; // 0 = first-person, 1 = third-person
 let locked = false;
 let hasPlayed = false;
 let lost = false;
@@ -1981,6 +2386,43 @@ function updateHUD() {
   phaseFill.style.width = `${(cycleTime / CYCLE_LENGTH) * 100}%`;
   paintCounts();
   updateCompass();
+
+  // Update hearts HUD
+  updateHeartsHUD();
+}
+
+function updateHeartsHUD() {
+  const heartsEl = document.querySelector('#hearts');
+  if (!heartsEl) return;
+  let html = '';
+  for (let i = 0; i < maxHearts; i++) {
+    if (i < hearts) {
+      html += '<span>❤</span>';
+    } else {
+      html += '<span class="empty">♥</span>';
+    }
+  }
+  heartsEl.innerHTML = html;
+}
+
+function hasTouchedBlight() {
+  const eps = 0.001;
+  const minX = Math.floor(player.position.x - PLAYER_RADIUS + eps);
+  const maxX = Math.floor(player.position.x + PLAYER_RADIUS - eps);
+  const minY = Math.floor(player.position.y + eps);
+  const maxY = Math.floor(player.position.y + PLAYER_HEIGHT - eps);
+  const minZ = Math.floor(player.position.z - PLAYER_RADIUS + eps);
+  const maxZ = Math.floor(player.position.z + PLAYER_RADIUS - eps);
+
+  for (let x = minX; x <= maxX; x++) {
+    for (let y = minY; y <= maxY; y++) {
+      for (let z = minZ; z <= maxZ; z++) {
+        const key = cellKey(x, y, z);
+        if (blightCells.has(key)) return true;
+      }
+    }
+  }
+  return false;
 }
 
 function formatDuration(seconds) {
@@ -2065,9 +2507,18 @@ function resetRun() {
   keys.clear();
   highlight.visible = false;
 
+  // Reset villagers and the third-person avatar to their starting spots.
+  for (const villager of villagers) {
+    villager.position.set(villager.userData.baseX, 0, villager.userData.baseZ);
+    villager.userData.targetX = undefined;
+    villager.userData.targetZ = undefined;
+  }
+  playerAvatar.visible = false;
+
   Object.assign(inventory, START_INVENTORY);
   seedsHeld = STARTING_SEEDS;
   score = 0;
+  hearts = maxHearts;
   bloomsGrown = 0;
   blightCleared = 0;
   seedsPlanted = 0;
@@ -2168,6 +2619,9 @@ document.addEventListener('keydown', (event) => {
     }
   }
   if (event.code === 'KeyE' && !event.repeat) plantSeed();
+  if (event.code === 'KeyV' && !event.repeat) {
+    cameraMode = cameraMode === 0 ? 1 : 0;
+  }
 });
 
 document.addEventListener('keyup', (event) => {
@@ -2198,6 +2652,7 @@ function loop(now) {
     updateTime(dt);
     if (!lost) updatePlayer(dt);
     if (!lost) updatePlants(dt, periodAt(cycleTime) === 'day');
+    updateVillagers(dt);
   } else if (!lost && !won) {
     updateShowcase(dt);
   }
@@ -2208,6 +2663,7 @@ function loop(now) {
   if (hudClock >= 0.15) {
     hudClock = 0;
     updateHUD();
+    renderMinimap();
   }
 
   if (started && !lost && !won) {
@@ -2239,6 +2695,82 @@ updateShowcase(0);
 updateEnvironment();
 updateHUD();
 renderer.setAnimationLoop(loop);
+
+function renderMinimap() {
+  const canvas = document.querySelector('#minimap canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  canvas.width = 160;
+  canvas.height = 160;
+
+  ctx.fillStyle = '#07090f';
+  ctx.fillRect(0, 0, 160, 160);
+
+  // 64 columns at 2.5 px each = 160 px. World x/z run -32..31.
+  const cell = 2.5;
+  const toPx = (worldCoord) => (worldCoord + HALF) * cell;
+
+  const blockColors = {
+    grass: '#76c59c',
+    dirt: '#b56300',
+    stone: '#94a4b8',
+    wood: '#7a5534',
+    leaf: '#a8c869',
+    bloom: '#ff69b4',
+    blight: '#6c5ce7',
+    seed: '#ffd700'
+  };
+
+  // Each column is colored by its topmost block.
+  for (const column of islandColumns) {
+    const type = world.get(cellKey(column.x, column.top, column.z));
+    if (!type) continue;
+    ctx.fillStyle = blockColors[type] || '#555555';
+    ctx.fillRect(toPx(column.x), toPx(column.z), cell, cell);
+  }
+
+  // Houses as brown squares.
+  const houses = [landmarks.house, landmarks.cottage, landmarks.workshop];
+  for (const h of houses) {
+    if (!h) continue;
+    ctx.fillStyle = '#8b4513';
+    ctx.fillRect(toPx(h.x0), toPx(h.z0), (h.x1 - h.x0 + 1) * cell, (h.z1 - h.z0 + 1) * cell);
+  }
+
+  // Player as a white dot with a direction arrow.
+  const pxc = toPx(player.position.x) + cell / 2;
+  const pzc = toPx(player.position.z) + cell / 2;
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.arc(pxc, pzc, 1.8, 0, Math.PI * 2);
+  ctx.fill();
+
+  const arrowLen = 5;
+  const dx = -Math.sin(player.yaw);
+  const dz = -Math.cos(player.yaw);
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.moveTo(pxc, pzc);
+  ctx.lineTo(pxc + dx * arrowLen, pzc + dz * arrowLen);
+  ctx.stroke();
+
+  // Heart Seed as a pulsing gold dot.
+  const sx = toPx(heart.base.x) + cell / 2;
+  const sz = toPx(heart.base.z) + cell / 2;
+  const pulse = Math.sin(Date.now() / 200) * 0.5 + 0.5;
+  const size = 1.8 + pulse * 1.6;
+  ctx.fillStyle = 'rgba(255, 215, 0, 0.35)';
+  ctx.beginPath();
+  ctx.arc(sx, sz, size * 1.8, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#ffd700';
+  ctx.beginPath();
+  ctx.arc(sx, sz, size, 0, Math.PI * 2);
+  ctx.fill();
+}
 
 // A read-only snapshot used by local browser checks; it has no effect on play.
 window.__rootbound = {

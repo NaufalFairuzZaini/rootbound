@@ -11,6 +11,9 @@
 
 <div id="hud" aria-hidden="true">
   <div id="crosshair"></div>
+  <div id="health" aria-label="Health">
+    <div id="hearts"></div>
+  </div>
   <div id="hint">WASD move · Space jump · Mouse look · LMB break · RMB place · 1–8 blocks · E plant / feed</div>
 
   <div id="compass" aria-label="Direction to the Heart Seed">
@@ -48,6 +51,20 @@
 
   <div id="toast" role="status"></div>
   <div id="hotbar"></div>
+</div>
+
+<div id="minimap" aria-label="Rootbound minimap">
+  <canvas width="160" height="160" aria-label="minimap canvas"></canvas>
+  <div class="minimap-legend">
+    <span class="legend-item"><span class="legend-block grass"></span> Grass</span>
+    <span class="legend-item"><span class="legend-block dirt"></span> Dirt</span>
+    <span class="legend-item"><span class="legend-block stone"></span> Stone</span>
+    <span class="legend-item"><span class="legend-block wood"></span> Wood</span>
+    <span class="legend-item"><span class="legend-block leaf"></span> Leaf</span>
+    <span class="legend-item"><span class="legend-block bloom pink"></span> Bloom</span>
+    <span class="legend-item"><span class="legend-block bloom gold"></span> Heart Seed</span>
+    <span class="legend-item"><span class="legend-block house"></span> House</span>
+  </div>
 </div>
 
 <div id="title-screen">

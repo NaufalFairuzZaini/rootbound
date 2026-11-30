@@ -1,12 +1,33 @@
-# rootbound
+# rootbound — v2
 
 [![make.fun · make-minecraft-01](https://make.fun/badge/make-minecraft-01.svg)](https://make.fun/bounty/make-minecraft-01?utm_source=github&utm_medium=readme&utm_campaign=make-minecraft-01)
 [![rank](https://make.fun/badge/make-minecraft-01/naufalfairuzzaini/rootbound/rank.svg)](https://make.fun/bounty/make-minecraft-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=make-minecraft-01)
 [![reward](https://make.fun/badge/make-minecraft-01/naufalfairuzzaini/rootbound/reward.svg)](https://make.fun/bounty/make-minecraft-01?utm_source=github&utm_medium=readme&utm_campaign=make-minecraft-01)
 
-A voxel sandbox game played in the browser with keyboard and mouse: a procedurally generated
-world of blocks the player mines, builds in and explores, with one rule of the genre bent into a
-twist of its own.
+A voxel sandbox game played in the browser with keyboard and mouse. One floating island,
+deterministic seed 1337, and a twist: every action grows the world.
+
+## What's New in v2
+
+### Shard Side Quest
+Collect 5 crystal shards scattered around the island. Bringing all 5 to the Heart Seed
+activates a shield that protects it from blight for one night. Each shard collected gives
++25 score. Displayed in the HUD as `shards x/5`.
+
+### Blight Waves
+Blight advances in escalating waves each night. The HUD shows `Wave N: XX seconds
+until next wave`. The blight front moves inward from the coast each night at an accelerating
+rate (multiplier increases with night number).
+
+### Score Formula
+`blooms×10 + trees×50 + shards×25 − blight×5` — visible as a persistent strip during
+gameplay with a live breakdown. Bloom segments, each tree height segment, collected shards,
+and blight clears all contribute (or subtract) from the final score.
+
+### Growth Garden
+At spawn, side-by-side stages show the Heart Tree's growth from Seed → Sprout → Sapling →
+Tree → Bloom. Blooms glow gold-and-pink for thumbnail visibility. The huge Heart Tree with
+light beam, halo, and gold particles is visible across the entire island.
 
 ## Run it
 

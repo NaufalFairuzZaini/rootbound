@@ -77,9 +77,60 @@ body.playing #hud {
   height: 18px;
 }
 
+.name-tag {
+  padding: 2px 6px;
+  border: 1px solid rgba(247, 237, 220, 0.28);
+  border-radius: 5px;
+  background: rgba(9, 13, 20, 0.72);
+  color: var(--ink);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  transform: translate(-50%, -100%);
+  pointer-events: none;
+  user-select: none;
+  z-index: 60;
+}
+
+#health {
+  position: absolute;
+  top: 16px;
+  left: 20px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 9px;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  background: rgba(9, 13, 20, 0.62);
+  backdrop-filter: blur(6px);
+  font-size: 16px;
+  line-height: 1;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+}
+
+#hearts {
+  display: flex;
+  gap: 3px;
+}
+
+#hearts span {
+  color: #ff5d73;
+  transition: color 150ms ease, transform 150ms ease;
+}
+
+#hearts span.empty {
+  color: rgba(255, 93, 115, 0.25);
+}
+
+body.hurt #hearts span {
+  color: #ff1f3d;
+  transform: scale(1.18);
+}
+
 #hint {
   position: absolute;
-  top: 18px;
+  top: 56px;
   left: 20px;
   max-width: 340px;
   font-size: 11px;
@@ -786,6 +837,69 @@ kbd {
   font-size: 15px;
   color: var(--accent-soft);
 }
+
+#minimap {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 176px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  background: rgba(9, 13, 20, 0.8);
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  backdrop-filter: blur(6px);
+  z-index: 100;
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+
+body.playing #minimap {
+  opacity: 1;
+}
+
+#minimap canvas {
+  width: 160px;
+  height: 160px;
+  background: #07090f;
+  image-rendering: pixelated;
+  display: block;
+}
+
+.minimap-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  padding: 4px 0;
+  font-size: 9px;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.legend-block {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.legend-block.grass { background: #76c59c; }
+.legend-block.dirt { background: #b56300; }
+.legend-block.stone { background: #94a4b8; }
+.legend-block.wood { background: #7a5534; }
+.legend-block.leaf { background: #a8c869; }
+.legend-block.bloom.pink { background: #ffb6c1; color: pink; }
+.legend-block.bloom.gold { background: #ffd700; color: gold; }
+.legend-block.house { background: #a0522d; }
 
 @media (max-width: 900px) {
   #hint {
