@@ -1,30 +1,56 @@
-// Entrypoint for the make-minecraft-01 entry (Node 22, standard library only).
+// Entrypoint for the make-minecraft-01 entry (Node 22+, standard library only).
 //
-// This program copies this repository's game/ and screenshots/ folders to the output
-// directory and writes dossier.json there with the vendored make.fun library. The game
-// itself is plain static files under game/ (game/index.html and its scripts), so the
-// grader only needs to serve that folder; nothing here runs the game.
+// The hand-in is two steps and nothing else: copy this repository's game/ and screenshots/
+// folders into the output directory, then write dossier.json there with the vendored make.fun
+// library. The game is plain static files (game/index.html, style.css, main.js over the vendored
+// three.js), so the grader only serves that folder; this script never launches or plays the game.
+//
+// The output directory is the grader's /output in a real run and MAKEFUN_OUTPUT_DIR locally.
+// Nothing here deletes, empties or changes the mode of the output directory: it is created when
+// missing, and only the two copied folders and dossier.json are written inside it.
 //
 // Locally, MAKEFUN_OUTPUT_DIR stands in for the grader's /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 //
-// Serve the game locally with any static server rooted at game/:
-//   npx serve game        (or: python -m http.server -d game 8080)
+// Serve the game locally from a static server rooted at game/ (no Python needed):
+//   npx serve game        (or any equivalent static server on port 8080)
 
-import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
-import { closeSync, lstatSync, openSync, readdirSync, readSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
+import { closeSync, lstatSync, openSync, readSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier } from './vendor/makefun-game.ts';
 import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTES, INDEX_HTML_MAX_BYTES, type DossierCaps } from './vendor/makefun-game.ts';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
-const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+const out = (process.env.MAKEFUN_OUTPUT_DIR ?? '/output').trim();
+if (out === '') {
+  console.error('main.ts: MAKEFUN_OUTPUT_DIR is empty; point it at a directory (for example out)');
+  process.exit(1);
+}
 
-mkdirSync(out, { recursive: true });
-cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
-mkdirSync(join(out, 'screenshots'), { recursive: true });
-if (existsSync(join(here, 'screenshots'))) cpSync(join(here, 'screenshots'), join(out, 'screenshots'), { recursive: true });
+/** Plain files under `dir`, at any depth, as handInSources counts what it copied. */
+function countFiles(dir: string): number {
+  let total = 0;
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (entry.isDirectory()) total += countFiles(join(dir, entry.name));
+    else if (entry.isFile()) total += 1;
+  }
+  return total;
+}
+
+/** Copy game/ (the page the grader serves) and screenshots/ into the output directory. */
+function handInSources(): void {
+  mkdirSync(out, { recursive: true });
+  cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
+  mkdirSync(join(out, 'screenshots'), { recursive: true });
+  if (existsSync(join(here, 'screenshots'))) {
+    cpSync(join(here, 'screenshots'), join(out, 'screenshots'), { recursive: true });
+  }
+  const gameFiles = countFiles(join(out, 'game'));
+  const images = countFiles(join(out, 'screenshots'));
+  console.log(`main.ts: copied game/ (${gameFiles} files) and screenshots/ (${images} images) to ${out}`);
+}
 
 // The scorer's own caps (reference/gate.json): only text_max_bytes shapes the bytes; the others refuse an entry the
 // scorer would refuse (more than 4 screenshots or one over 256 KiB; more than 993 files in game/ or 48 MiB of game
@@ -37,11 +63,14 @@ const caps: DossierCaps = {
   game_max_bytes: 50331648,
   game_path_max_bytes: 1000,
 };
+
+handInSources();
+
 try {
-  writeFileSync(
-    join(out, 'dossier.json'),
-    buildDossier(out, caps),
-  );
+  const dossier = buildDossier(out, caps);
+  const dossierPath = join(out, 'dossier.json');
+  writeFileSync(dossierPath, dossier);
+  console.log(`main.ts: dossier.json written to ${dossierPath} (${dossier.byteLength.toLocaleString('en-US')} bytes)`);
 } catch (err) {
   if (!(err instanceof DossierError)) throw err;
   // buildDossier stops at its first refusal; print every one, each path with the cap it is over, and exit 1. The

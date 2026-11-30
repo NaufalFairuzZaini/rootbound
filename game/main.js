@@ -2213,6 +2213,7 @@ const nightStatusEl = document.querySelector('#night-status');
 const nightMultEl = document.querySelector('#night-mult');
 const compassArrow = document.querySelector('#compass-arrow');
 const compassDistance = document.querySelector('#compass-distance');
+const minimapEl = document.querySelector('#minimap');
 
 let started = false;
 let cameraMode = 0; // 0 = first-person, 1 = third-person
@@ -2622,6 +2623,13 @@ document.addEventListener('keydown', (event) => {
   if (event.code === 'KeyV' && !event.repeat) {
     cameraMode = cameraMode === 0 ? 1 : 0;
   }
+  if (event.code === 'KeyM' && !event.repeat && minimapEl) {
+    const hidden = minimapEl.classList.toggle('collapsed');
+    minimapEl.setAttribute('aria-hidden', String(hidden));
+    // Repaint now, so the map is current the moment it comes back instead of on the next HUD tick.
+    if (!hidden) renderMinimap();
+    showToast(hidden ? 'Minimap hidden — press M to show' : 'Minimap shown');
+  }
 });
 
 document.addEventListener('keyup', (event) => {
@@ -2697,6 +2705,7 @@ updateHUD();
 renderer.setAnimationLoop(loop);
 
 function renderMinimap() {
+  if (!minimapEl || minimapEl.classList.contains('collapsed')) return;
   const canvas = document.querySelector('#minimap canvas');
   if (!canvas) return;
   const ctx = canvas.getContext('2d');

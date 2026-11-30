@@ -1,4 +1,4 @@
-# rootbound — v2
+# rootbound — v3
 
 [![make.fun · make-minecraft-01](https://make.fun/badge/make-minecraft-01.svg)](https://make.fun/bounty/make-minecraft-01?utm_source=github&utm_medium=readme&utm_campaign=make-minecraft-01)
 [![rank](https://make.fun/badge/make-minecraft-01/naufalfairuzzaini/rootbound/rank.svg)](https://make.fun/bounty/make-minecraft-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=make-minecraft-01)
@@ -6,6 +6,14 @@
 
 A voxel sandbox game played in the browser with keyboard and mouse. One floating island,
 deterministic seed 1337, and a twist: every action grows the world.
+
+## What's New in v3
+
+### Minimap Toggle
+Press `M` during play to hide or show the minimap. The choice is announced with a toast and
+`aria-hidden` follows it, so the corner stays clear for screenshots and small screens. Showing it
+again repaints the map on that frame, and under 740px wide the map shrinks and lifts above the
+hotbar instead of covering it.
 
 ## What's New in v2
 
@@ -32,11 +40,12 @@ light beam, halo, and gold particles is visible across the entire island.
 ## Run it
 
 ```sh
-python -m http.server -d game 8080
+npx serve game -l 8080
 ```
 
 Then open http://localhost:8080 in desktop Chrome. The game is plain static files under `game/`
-and loads nothing over the network.
+and loads nothing over the network. Press `M` at any time to toggle the minimap; `V` switches
+between first person and the orbiting showcase camera.
 
 ## Hand it in
 

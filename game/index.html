@@ -14,7 +14,7 @@
   <div id="health" aria-label="Health">
     <div id="hearts"></div>
   </div>
-  <div id="hint">WASD move · Space jump · Mouse look · LMB break · RMB place · 1–8 blocks · E plant / feed</div>
+  <div id="hint">WASD move · Space jump · Mouse look · LMB break · RMB place · 1–8 blocks · E plant / feed · M map</div>
 
   <div id="compass" aria-label="Direction to the Heart Seed">
     <span id="compass-arrow"></span>
@@ -54,7 +54,7 @@
 </div>
 
 <div id="minimap" aria-label="Rootbound minimap">
-  <canvas width="160" height="160" aria-label="minimap canvas"></canvas>
+  <canvas width="160" height="160" role="img" aria-label="Top-down map of the island: terrain blocks, the Heart Seed, your position, and the blight front"></canvas>
   <div class="minimap-legend">
     <span class="legend-item"><span class="legend-block grass"></span> Grass</span>
     <span class="legend-item"><span class="legend-block dirt"></span> Dirt</span>
@@ -93,6 +93,8 @@
           <div><kbd>RMB</kbd><span>Place</span></div>
           <div><kbd>1–8</kbd><span>Select block</span></div>
           <div><kbd>E</kbd><span>Plant / feed</span></div>
+          <div><kbd>V</kbd><span>Camera view</span></div>
+          <div><kbd>M</kbd><span>Toggle minimap</span></div>
           <div><kbd>R</kbd><span>Restart</span></div>
         </div>
       </section>

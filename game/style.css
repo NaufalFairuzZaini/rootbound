@@ -861,6 +861,10 @@ body.playing #minimap {
   opacity: 1;
 }
 
+#minimap.collapsed {
+  display: none;
+}
+
 #minimap canvas {
   width: 160px;
   height: 160px;
@@ -900,6 +904,26 @@ body.playing #minimap {
 .legend-block.bloom.pink { background: #ffb6c1; color: pink; }
 .legend-block.bloom.gold { background: #ffd700; color: gold; }
 .legend-block.house { background: #a0522d; }
+
+/* Below 740px the corner map would sit on the hotbar: shrink it and lift it clear. */
+@media (max-width: 740px) {
+  #minimap {
+    width: 132px;
+    right: 12px;
+    bottom: 116px;
+    padding: 6px;
+  }
+
+  #minimap canvas {
+    width: 116px;
+    height: 116px;
+  }
+
+  .minimap-legend {
+    gap: 6px 10px;
+    font-size: 8px;
+  }
+}
 
 @media (max-width: 900px) {
   #hint {
