@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rootbound</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<canvas id="world" aria-label="Rootbound: a floating block island you can mine and build on"></canvas>
+
+<div id="hud" aria-hidden="true">
+  <div id="crosshair"></div>
+  <div id="hint">WASD move · Space jump · Mouse look · LMB break · RMB place · 1–8 blocks · E plant / feed</div>
+
+  <div id="compass" aria-label="Direction to the Heart Seed">
+    <span id="compass-arrow"></span>
+    <span class="compass-text">Heart Seed <b id="compass-distance">0 m</b></span>
+  </div>
+
+  <div id="night-callout">
+    <span id="night-status">Night in</span>
+    <strong id="night-timer">0:47</strong>
+    <em id="night-mult">Night 1 · 1.0× spread</em>
+  </div>
+
+  <aside id="clock">
+    <p id="goal-text">Grow the <strong>Heart Tree</strong> to 12. Feed the Heart Seed with <kbd>E</kbd> and keep the blight away.</p>
+    <div class="heart-line"><span>Heart Tree</span><strong><span id="heart-height">0</span> / 12</strong></div>
+    <div class="heart-bar"><i id="heart-fill"></i></div>
+
+    <ul id="objectives">
+      <li id="obj-feed-item"><span class="check"></span><span>Feed the Heart Tree</span><b id="obj-feed">0 / 12</b></li>
+      <li id="obj-blooms-item"><span class="check"></span><span>Grow blooms</span><b id="obj-blooms">0 / 5</b></li>
+      <li id="obj-blight-item"><span class="check"></span><span>Clear blight</span><b id="obj-blight">0 / 20</b></li>
+    </ul>
+
+    <div class="stats-grid">
+      <div class="stat"><span>Seeds held</span><strong id="seeds-held">6</strong></div>
+      <div class="stat"><span>Score</span><strong id="score">0</strong></div>
+      <div class="stat"><span>Day</span><strong id="day-counter">1</strong></div>
+      <div class="stat"><span>Phase</span><strong id="phase-label">Daylight</strong></div>
+      <div class="stat wide"><span>Blight distance</span><strong id="blight-distance">24.0 blk</strong></div>
+    </div>
+    <div class="clock-bar"><i id="phase-fill"></i></div>
+    <div id="clock-note">Seeds grow in the light</div>
+  </aside>
+
+  <div id="toast" role="status"></div>
+  <div id="hotbar"></div>
+</div>
+
+<div id="title-screen">
+  <div class="panel title-panel">
+    <p class="eyebrow">One island · one Heart Seed</p>
+    <h1 class="title-art">ROOTBOUND</h1>
+    <p class="tagline">Plant seeds. Grow the Heart Tree. Hold back the blight.</p>
+
+    <div class="title-columns">
+      <section class="goal-panel">
+        <h3>The vigil</h3>
+        <ul class="goal-list">
+          <li><strong>Grow</strong> the Heart Tree to 12 by feeding it seeds.</li>
+          <li><strong>Hold</strong> the blight back — it creeps inward every night.</li>
+          <li class="lose"><strong>Lose</strong> if blight reaches the Heart Seed or you fall off the island.</li>
+        </ul>
+      </section>
+
+      <section class="controls-panel">
+        <h3>Controls</h3>
+        <div class="controls-grid">
+          <div><kbd>WASD</kbd><span>Move</span></div>
+          <div><kbd>Space</kbd><span>Jump</span></div>
+          <div><kbd>Mouse</kbd><span>Look</span></div>
+          <div><kbd>LMB</kbd><span>Break</span></div>
+          <div><kbd>RMB</kbd><span>Place</span></div>
+          <div><kbd>1–8</kbd><span>Select block</span></div>
+          <div><kbd>E</kbd><span>Plant / feed</span></div>
+          <div><kbd>R</kbd><span>Restart</span></div>
+        </div>
+      </section>
+    </div>
+
+    <button id="play" type="button">CLICK TO PLAY</button>
+    <p class="seed">seed 1337 · one island, 64 × 64 · deterministic</p>
+  </div>
+</div>
+
+<div id="game-over" class="is-hidden">
+  <div class="panel">
+    <p class="eyebrow">The island keeps its roots</p>
+    <h2 id="fail-title">You fell</h2>
+    <p class="tagline" id="fail-reason">The dark below does not give you back. Start again on a fresh island.</p>
+    <button id="restart" type="button">Start again</button>
+    <p class="restart-hint">Press <kbd>R</kbd> to restart</p>
+  </div>
+</div>
+
+<div id="win-screen" class="is-hidden">
+  <div class="panel win-panel">
+    <p class="eyebrow">Heart Tree at full bloom</p>
+    <h2>You saved Rootbound</h2>
+    <p class="tagline">The crown catches the light, the roots hold the island, and the blight falls back from the Heart.</p>
+    <div class="win-stats">
+      <div><span>Score</span><strong id="win-score">0</strong></div>
+      <div><span>Days survived</span><strong id="win-days">1</strong></div>
+      <div><span>Seeds planted</span><strong id="win-seeds">0</strong></div>
+      <div><span>Blight cleared</span><strong id="win-blight">0</strong></div>
+      <div><span>Run time</span><strong id="win-time">0:00</strong></div>
+    </div>
+    <button id="play-again" type="button">Play again</button>
+    <p class="restart-hint">Press <kbd>R</kbd> to play again</p>
+  </div>
+</div>
+
+<script src="./vendor/three.min.js"></script>
+<script type="module" src="./main.js"></script>
+</body>
+</html>
